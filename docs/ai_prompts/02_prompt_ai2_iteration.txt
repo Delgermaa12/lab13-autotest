@@ -1,0 +1,11 @@
+Чиний бичсэн тестүүдийг хэмжлээ:
+- pytest --cov=calc --cov-branch: line 100%, branch 100% (39/39 мөр, 30/30 салбар).
+- 59 тестээс 1 нь унасан: test_total_score_out_of_range[5-41-5-5-15] — DID NOT RAISE ValueError.
+- mutmut (mutation testing): 107 мутантаас 80 алагдсан, 27 амьд үлдсэн. Амьд үлдсэн мутантууд:
+  1) 25 мутант нь ValueError-ийн мессежийг өөрчилсөн: ValueError(None), "XX...XX", жижиг/том үсэг
+     (letter_grade, gpa, scholarship, total_score-ийн бүх raise мөрүүд). Тестүүд мессежийг огт шалгаагүй.
+  2) total_score-ийн `if lab < 0 or lab > 50:` мөрийг `lab >= 50` болон `lab > 51` болгосон 2 мутант —
+     lab-ийн дээд заагийн ойролцоох утгыг шалгасан тест алга.
+
+Эдгээр амьд мутантуудыг алах НЭМЭЛТ pytest тестүүд бич (parametrize, pytest.raises(..., match=...) ашигла).
+Спецификацийг (docstring) oracle болгон ашигла. Зөвхөн нэмэх тестүүдийн Python кодыг буцаа.
