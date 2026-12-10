@@ -1,0 +1,10 @@
+venv/
+.hypothesis/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+mutants/
+pynguin-report/
+setup.cfg
