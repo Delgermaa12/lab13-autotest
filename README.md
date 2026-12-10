@@ -98,3 +98,86 @@ def test_6():
 **Үгүй.** Pynguin-ий assertion-ууд кодын **одоогийн** зан төлөвийг "зөв" гэж хадгалдаг тул спецээс зөрсөн гаралтыг "буруу" гэж хэлэх чадваргүй —
 `total_score(0, 45, 0, 0, 0)`-г дуудсан бол `assert ... == 45` гэж бичих байсан. Нэмж хэлэхэд `lab > 50` салбар өөрөө хамрагдсан
 (`lab=2438` → `ValueError`) тул хамралт "lab-ийн шалгалт тестлэгдсэн" мэт харагдана, гэвч 41–50 завсрын утга нэг ч тестэд ороогүй.
+
+---
+
+## Хэсэг B: Hypothesis — шинж чанарт суурилсан тест
+
+Файл: [`tests_hypothesis/test_properties.py`](tests_hypothesis/test_properties.py) — **14 шинж чанар, 6 өөр төрөл**.
+
+| # | Тест | Функц | Төрөл |
+|---|---|---|---|
+| 1 | `test_letter_grade_in_valid_set` | letter_grade | гаралтын олонлог |
+| 2 | `test_letter_grade_monotonic` | letter_grade | монотон |
+| 3 | `test_letter_grade_out_of_range_raises` | letter_grade | алдааны гэрээ |
+| 4 | `test_gpa_in_range` | gpa | муж / инвариант (0..4) |
+| 5 | `test_gpa_metamorphic_permutation_and_duplication` | gpa | метаморф (холих, давхарлах → голч өөрчлөгдөхгүй) |
+| 6 | `test_gpa_empty_raises` | gpa | алдааны гэрээ |
+| 7 | `test_scholarship_in_valid_set` | scholarship | гаралтын олонлог {0, 50, 70, 100} |
+| 8 | `test_scholarship_monotonic` | scholarship | монотон (gpa, credits өсөхөд буурахгүй) |
+| 9 | `test_scholarship_violation_always_zero` | scholarship | инвариант |
+| 10 | `test_scholarship_invalid_raises` | scholarship | алдааны гэрээ |
+| 11 | `test_total_score_range_or_value_error` | total_score | муж + алдааны гэрээ, **бүх 5 талбар -5..60** |
+| 12 | `test_total_score_is_sum_inside_spec` | total_score | test oracle (спец = нийлбэр) |
+| 13 | `test_total_score_metamorphic_plus_one` | total_score | метаморф (+1 → нийлбэр +1) |
+| 14 | `test_total_score_single_field_out_of_spec_raises` | total_score | алдааны гэрээ, **нэг талбар -5..60**, `max_examples=1000` |
+
+`total_score`-ийн оролтыг спецээс өргөн (**-5..60**) мужаас үүсгэж, специйн гадуур бол `ValueError`, дотор бол `0..100` гэж шалгав.
+
+### Олдсон алдаа — Hypothesis-ийн shrink хийсэн сөрөг жишээ
+
+```
+$ pytest tests_hypothesis -q
+FAILED tests_hypothesis/test_properties.py::test_total_score_single_field_out_of_spec_raises
+E           Failing test case: test_total_score_single_field_out_of_spec_raises(
+E               att=0,
+E               lab=0,
+E               quiz1=0,
+E               quiz2=0,
+E               exam=0,
+E               key='lab',
+E               wild=41,
+E           )
+E       Failed: DID NOT RAISE <class 'ValueError'>
+1 failed, 13 passed
+```
+
+Жигд стратеги (#11) ч олсон үедээ яг ижил жишээ рүү shrink хийсэн (`--hypothesis-seed=7`):
+
+```
+E           Failing test case: test_total_score_range_or_value_error(
+E               att=0, lab=41, quiz1=0, quiz2=0, exam=0,
+E           )
+```
+
+**Тайлбар:** спецэд лаб **0–40**, харин код `if lab < 0 or lab > 50:` гэж шалгадаг (мессеж нь "Лаб 0-40" гэсэн хэвээр — хуулахдаа гарсан алдаа).
+Тиймээс `lab = 41..50` хүлээн авагдана. Hypothesis бусад талбарыг 0 болгож, lab-ийг заагаас **яг 1 илүү** утга (41) хүртэл багасгасан —
+энэ нь алдааны хамгийн цэвэр илэрхийлэл. Үр дагавар нь "буцаах утга ҮРГЭЛЖ 0–100" гэрээ ч эвдэрнэ: `total_score(10, 50, 10, 10, 30) = 110`.
+
+Тест улаан хэвээр үлдсэн — алдаа нь `calc.py`-д (бай модуль), тестэд биш.
+
+### Чухал ажиглалт: өргөн муж хангалтгүй, тархалт чухал
+
+Эхлээд зөвхөн #11-ийг (5 талбарыг бүгдийг -5..60-аас) бичихэд анхны ажиллуулалт **ногоон** гарсан — алдаа олдоогүй!
+Алдаа гарахын тулд бусад 4 талбар бүгд хүчинтэй бас lab 41..50 байх ёстой — ийм оролт ховор.
+`.hypothesis` санг цэвэрлэж 20 өөр seed-ээр хэмжив:
+
+| Шинж чанар | Алдааг олсон seed |
+|---|---|
+| #11 бүх талбар -5..60 (100 жишээ) | **3 / 20** |
+| #14 нэг талбар -5..60, бусад хүчинтэй (100 жишээ) | 9 / 20 |
+| #14 + `max_examples=1000` | **20 / 20** |
+
+Тиймээс #14-ийг нэмсэн. Нэг удаа олдсон алдааг Hypothesis `.hypothesis/` санд хадгалж дараагийн ажиллуулалтад эхэлж давтдаг,
+гэвч тэр хавтас `.gitignore`-д байгаа тул шинэ clone дээр найдвартай олдохын тулд хайлтын төсвийг нэмэх шаардлагатай байв.
+
+### Хамралт
+
+```
+pytest tests_hypothesis --cov=calc --cov-branch
+calc.py      39      0     30      0   100%
+```
+
+| | Line % | Branch % |
+|---|---|---|
+| Hypothesis | **100%** (39/39) | **100%** (30/30) |
