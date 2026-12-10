@@ -181,3 +181,27 @@ calc.py      39      0     30      0   100%
 | | Line % | Branch % |
 |---|---|---|
 | Hypothesis | **100%** (39/39) | **100%** (30/30) |
+
+---
+
+## Хэсэг C: LLM — хоёр AI-гийн уралдаан
+
+| | AI 1 | AI 2 |
+|---|---|---|
+| Туслах | **Claude Opus 5.5** (Anthropic, Claude Code CLI: `claude -p --model opus`) | **Google Gemini** (gemini.google.com, вэб чат) |
+| Хавтас | [`tests_ai1/`](tests_ai1/) | [`tests_ai2/`](tests_ai2/) |
+
+Хоёуланд нь **ижил prompt** өгсөн ([`docs/ai_prompts/01_prompt_ai1_ai2.txt`](docs/ai_prompts/01_prompt_ai1_ai2.txt)) —
+лабын жишээ prompt + `calc.py` бүтнээрээ (docstring-спецтэй нь).
+Түүхий хариунууд: [`ai1_response.md`](docs/ai_prompts/ai1_response.md), [`ai2_response.py`](docs/ai_prompts/ai2_response.py).
+Хариунаас Python кодыг л хуулж тест файл болгосон.
+
+> Эхлээд AI 2-оор Antigravity (Gemini) CLI-г ашиглахаар оролдсон боловч миний аккаунтад "No models available" гарсан тул
+> Gemini-г вэбээр ашигласан. Хооронд нь Claude Haiku 5.5-аар ч туршсан — үр дүнг нь доор **нэмэлт ажиглалт** болгон үлдээв.
+
+### Анхны ажиллуулалт (засварлахаас өмнө)
+
+| | Тест | Уналт | Line % | Branch % |
+|---|---|---|---|---|
+| AI 1 — Claude Opus | 180 | 7 failed | 100% | 100% |
+| AI 2 — Gemini | 59 | 1 failed | 100% | 100% |
